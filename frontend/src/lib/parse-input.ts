@@ -13,7 +13,7 @@ export interface CoordinateInput {
   end: number;
 }
 
-export const COORD_REGEX = /^(?:chr)?([a-zA-Z0-9_.-]+)[\s:-]+(\d+)(?:[\s:-]+(\d+))?$/i;
+export const COORD_REGEX = /^([a-zA-Z0-9_.-]+)[\s:-]+(\d+)(?:[\s:-]+(\d+))?$/i;
 
 export function parseInputText(text: string): CoordinateInput[] {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);

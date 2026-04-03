@@ -4,6 +4,19 @@ export interface AssemblyPair {
   target: string;
 }
 
+export type DisplayStyle = "bare" | "chr";
+
+export interface SpeciesDisplayConfig {
+  display_style: DisplayStyle;
+}
+
+export type SpeciesConfigMap = Record<string, SpeciesDisplayConfig>;
+
+export interface AssembliesResponse {
+  assemblies: AssemblyPair[];
+  species_config: SpeciesConfigMap;
+}
+
 export interface CoordinateInput {
   chrom: string;
   start: number;
@@ -26,7 +39,7 @@ export interface LiftoverResultItem {
 export const API_BASE_URL = "/api/v1";
 
 // Matches: chr1:1000-2000, 1 1000 2000, chr3A:1000, etc.
-export const COORD_REGEX = /^(?:chr)?([a-zA-Z0-9_.-]+)[\s:-]+(\d+)(?:[\s:-]+(\d+))?$/i;
+export const COORD_REGEX = /^([a-zA-Z0-9_.-]+)[\s:-]+(\d+)(?:[\s:-]+(\d+))?$/i;
 
 export function parseInputText(text: string): CoordinateInput[] {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -47,4 +60,19 @@ export function parseInputText(text: string): CoordinateInput[] {
     });
   }
   return results;
+}
+
+export function formatChromForDisplay(
+  species: string,
+  chrom: string,
+  speciesConfig: SpeciesConfigMap
+): string {
+  const displayStyle = speciesConfig[species]?.display_style;
+  if (displayStyle === "bare") {
+    return chrom.replace(/^chr/i, "");
+  }
+  if (displayStyle === "chr") {
+    return /^chr/i.test(chrom) ? chrom : `chr${chrom}`;
+  }
+  return chrom;
 }

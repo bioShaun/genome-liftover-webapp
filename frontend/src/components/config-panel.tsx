@@ -67,7 +67,7 @@ export function ConfigPanel({
         <>
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground/80">{t.species}</label>
-            <Select value={selectedSpecies} onValueChange={(val: string | null) => onSpeciesChange(val ?? "")}>
+            <Select value={selectedSpecies || null} onValueChange={(val: string | null) => onSpeciesChange(val ?? "")}>
               <SelectTrigger className="bg-background">
                 <SelectValue placeholder={t.speciesPlaceholder} />
               </SelectTrigger>
@@ -84,7 +84,7 @@ export function ConfigPanel({
           <div className="flex flex-col gap-4">
             <div className="space-y-1.5 min-w-0">
               <label className="text-xs font-medium text-foreground/80">{t.sourceBuild}</label>
-              <Select disabled={!selectedSpecies} value={selectedSource} onValueChange={(val: string | null) => onSourceChange(val ?? "")}>
+              <Select key={`source-${selectedSpecies}`} disabled={!selectedSpecies} value={selectedSource || null} onValueChange={(val: string | null) => onSourceChange(val ?? "")}>
                 <SelectTrigger className="bg-background w-full">
                   <SelectValue placeholder={t.sourcePlaceholder} />
                 </SelectTrigger>
@@ -97,7 +97,7 @@ export function ConfigPanel({
             </div>
             <div className="space-y-1.5 min-w-0">
               <label className="text-xs font-medium text-foreground/80">{t.targetBuild}</label>
-              <Select disabled={!selectedSource} value={selectedTarget} onValueChange={(val: string | null) => onTargetChange(val ?? "")}>
+              <Select key={`target-${selectedSource}`} disabled={!selectedSource} value={selectedTarget || null} onValueChange={(val: string | null) => onTargetChange(val ?? "")}>
                 <SelectTrigger className="bg-background w-full">
                   <SelectValue placeholder={t.targetPlaceholder} />
                 </SelectTrigger>

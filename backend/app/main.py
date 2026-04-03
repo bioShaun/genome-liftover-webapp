@@ -30,6 +30,7 @@ from .models import (
     LiftoverRequest,
     LiftoverResponse,
 )
+from .species_config import SPECIES_CONFIG
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -111,11 +112,17 @@ async def get_assemblies(species: Optional[str] = Query(None, description="Filte
     keys = chain_manager.get_all_keys()
     if species:
         keys = [k for k in keys if k.species == species]
+    available_species = {k.species for k in keys}
     return AssembliesResponse(
         assemblies=[
             AssemblyPair(species=k.species, source=k.source, target=k.target)
             for k in keys
-        ]
+        ],
+        species_config={
+            species_name: config
+            for species_name, config in SPECIES_CONFIG.items()
+            if species_name in available_species
+        },
     )
 
 

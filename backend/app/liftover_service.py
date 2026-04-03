@@ -4,7 +4,7 @@ Core liftover service: converts genomic coordinates using cached chain files.
 from __future__ import annotations
 
 import logging
-from typing import List
+from typing import List, Optional, Sequence, Tuple
 
 from .chain_manager import ChainManager
 from .models import (
@@ -14,6 +14,27 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _chrom_aliases(chrom: str) -> List[str]:
+    aliases = [chrom]
+    if chrom.lower().startswith("chr"):
+        aliases.append(chrom[3:])
+    else:
+        aliases.append(f"chr{chrom}")
+    return list(dict.fromkeys(alias for alias in aliases if alias))
+
+
+def _try_convert_coordinate(
+    lo,
+    chrom_candidates: Sequence[str],
+    position: int,
+) -> Tuple[Optional[str], Optional[list]]:
+    for chrom in chrom_candidates:
+        result = lo.convert_coordinate(chrom, position)
+        if result:
+            return chrom, result
+    return None, None
 
 
 def convert_coordinate(
@@ -39,7 +60,8 @@ def convert_coordinate(
         )
 
     try:
-        result_start = lo.convert_coordinate(coord.chrom, coord.start)
+        chrom_candidates = _chrom_aliases(coord.chrom)
+        resolved_chrom, result_start = _try_convert_coordinate(lo, chrom_candidates, coord.start)
         if not result_start:
             return LiftoverResultItem(
                 input=coord,
@@ -58,7 +80,7 @@ def convert_coordinate(
             )
 
         # Range: also convert the end position
-        result_end = lo.convert_coordinate(coord.chrom, coord.end)
+        result_end = lo.convert_coordinate(resolved_chrom, coord.end)
         if not result_end:
             return LiftoverResultItem(
                 input=coord,

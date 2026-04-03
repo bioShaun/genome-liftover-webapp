@@ -7,17 +7,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
-import type { LiftoverResultItem } from "@/lib/liftover-types";
+import { formatChromForDisplay, type LiftoverResultItem, type SpeciesConfigMap } from "@/lib/liftover-types";
 
 interface ResultsTableProps {
   results: LiftoverResultItem[] | null;
+  species: string;
+  speciesConfig: SpeciesConfigMap;
   sourceGenome: string;
   targetGenome: string;
   onCopy: () => void;
   onDownload: () => void;
 }
 
-export function ResultsTable({ results, sourceGenome, targetGenome, onCopy, onDownload }: ResultsTableProps) {
+export function ResultsTable({ results, species, speciesConfig, sourceGenome, targetGenome, onCopy, onDownload }: ResultsTableProps) {
   const { t } = useI18n();
 
   return (
@@ -90,7 +92,7 @@ export function ResultsTable({ results, sourceGenome, targetGenome, onCopy, onDo
                     </TableCell>
                     <TableCell className="py-2.5">
                       <span className="text-foreground/90 font-medium">
-                        {res.input.chrom}:{res.input.start}{res.input.start !== res.input.end ? `-${res.input.end}` : ""}
+                        {formatChromForDisplay(species, res.input.chrom, speciesConfig)}:{res.input.start}{res.input.start !== res.input.end ? `-${res.input.end}` : ""}
                       </span>
                     </TableCell>
                     <TableCell className="py-2.5">
@@ -106,7 +108,7 @@ export function ResultsTable({ results, sourceGenome, targetGenome, onCopy, onDo
                     <TableCell className="py-2.5">
                       {res.success && res.output ? (
                         <span className="text-primary font-bold">
-                          {res.output.chrom}:{res.output.start}{res.output.start !== res.output.end ? `-${res.output.end}` : ""}
+                          {formatChromForDisplay(species, res.output.chrom, speciesConfig)}:{res.output.start}{res.output.start !== res.output.end ? `-${res.output.end}` : ""}
                         </span>
                       ) : (
                         <span className="text-muted-foreground italic">—</span>

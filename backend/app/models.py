@@ -3,7 +3,7 @@ Pydantic models for the Genome Liftover API.
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -55,6 +55,12 @@ class AssemblyPair(BaseModel):
     target: str
 
 
+class SpeciesDisplayConfig(BaseModel):
+    """Frontend display rule for a species."""
+    display_style: Literal["bare", "chr"]
+
+
 class AssembliesResponse(BaseModel):
     """Response body listing all available assemblies."""
     assemblies: List[AssemblyPair]
+    species_config: Dict[str, SpeciesDisplayConfig] = Field(default_factory=dict)

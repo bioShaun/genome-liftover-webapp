@@ -11,9 +11,12 @@ import { ResultsTable } from "@/components/results-table";
 import {
   API_BASE_URL,
   COORD_REGEX,
+  formatChromForDisplay,
   parseInputText,
+  type AssembliesResponse,
   type AssemblyPair,
   type LiftoverResultItem,
+  type SpeciesConfigMap,
 } from "@/lib/liftover-types";
 
 export function LiftoverWorkspace() {
@@ -21,6 +24,7 @@ export function LiftoverWorkspace() {
 
   // State
   const [pairs, setPairs] = useState<AssemblyPair[]>([]);
+  const [speciesConfig, setSpeciesConfig] = useState<SpeciesConfigMap>({});
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -36,8 +40,9 @@ export function LiftoverWorkspace() {
   useEffect(() => {
     fetch(`${API_BASE_URL}/assemblies`)
       .then((res) => res.json())
-      .then((data) => {
+      .then((data: AssembliesResponse) => {
         setPairs(data.assemblies || []);
+        setSpeciesConfig(data.species_config || {});
         setLoadingConfig(false);
       })
       .catch((err) => {
@@ -136,10 +141,12 @@ export function LiftoverWorkspace() {
     const header = "Input_Genome\tInput_Chrom\tInput_Start\tInput_End\tOutput_Genome\tOutput_Chrom\tOutput_Start\tOutput_End\tError\n";
     const rows = results
       .map((r) => {
+        const formattedInputChrom = formatChromForDisplay(selectedSpecies, r.input.chrom, speciesConfig);
         if (r.success && r.output) {
-          return `${selectedSource}\t${r.input.chrom}\t${r.input.start}\t${r.input.end}\t${selectedTarget}\t${r.output.chrom}\t${r.output.start}\t${r.output.end}`;
+          const formattedOutputChrom = formatChromForDisplay(selectedSpecies, r.output.chrom, speciesConfig);
+          return `${selectedSource}\t${formattedInputChrom}\t${r.input.start}\t${r.input.end}\t${selectedTarget}\t${formattedOutputChrom}\t${r.output.start}\t${r.output.end}`;
         }
-        return `${selectedSource}\t${r.input.chrom}\t${r.input.start}\t${r.input.end}\t\tUnmapped\t-\t-\t${r.error || ""}`;
+        return `${selectedSource}\t${formattedInputChrom}\t${r.input.start}\t${r.input.end}\t\tUnmapped\t-\t-\t${r.error || ""}`;
       })
       .join("\n");
     return header + rows;
@@ -220,6 +227,8 @@ export function LiftoverWorkspace() {
       {/* Right Column: Results Table */}
       <ResultsTable
         results={results}
+        species={selectedSpecies}
+        speciesConfig={speciesConfig}
         sourceGenome={selectedSource}
         targetGenome={selectedTarget}
         onCopy={copyToClipboard}
