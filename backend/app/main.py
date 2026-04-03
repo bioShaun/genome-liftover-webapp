@@ -1,0 +1,158 @@
+"""
+Genome Liftover API — FastAPI Application Entry Point.
+
+Features:
+- Auto-discovers chain files at startup (instant, filename-only scan)
+- Lazy-loads chain files on first request per pair, then caches in memory
+- Species-aware: chains organized in chains/<species>/ subdirectories
+- Rate limiting: 60 requests/minute/IP, max 1000 coordinates per request
+- CORS enabled for frontend consumption
+"""
+from __future__ import annotations
+
+import os
+import logging
+from pathlib import Path
+from contextlib import asynccontextmanager
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+from .chain_manager import ChainManager
+from .liftover_service import batch_convert
+from .models import (
+    AssembliesResponse,
+    AssemblyPair,
+    LiftoverRequest,
+    LiftoverResponse,
+)
+
+# ---------------------------------------------------------------------------
+# Logging
+# ---------------------------------------------------------------------------
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Chains directory: project_root/chains/  (overridable via env var)
+# ---------------------------------------------------------------------------
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+CHAINS_DIR = os.environ.get("CHAINS_DIR", str(PROJECT_ROOT / "chains"))
+
+# ---------------------------------------------------------------------------
+# Rate limiter (optimization #5)
+# ---------------------------------------------------------------------------
+limiter = Limiter(key_func=get_remote_address)
+
+# ---------------------------------------------------------------------------
+# Chain manager (lazy loading, optimization #4 variant)
+# ---------------------------------------------------------------------------
+chain_manager = ChainManager(CHAINS_DIR)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Only scans filenames — no chain content loaded, starts instantly
+    logger.info(f"Scanning chain files from: {CHAINS_DIR}")
+    chain_manager.discover()
+    keys = chain_manager.get_all_keys()
+    logger.info(f"{len(keys)} pair(s) registered across {len(chain_manager.get_species_list())} species.")
+    for k in keys:
+        logger.info(f"  • [{k.species}] {k.source} → {k.target}")
+    logger.info("Server ready. Chain files load on first request per pair.")
+    yield
+    logger.info("Shutting down.")
+
+
+# ---------------------------------------------------------------------------
+# App
+# ---------------------------------------------------------------------------
+app = FastAPI(
+    title="Genome Liftover API",
+    description=(
+        "Universal plant genome coordinate conversion service. "
+        "Add chain files under chains/<species>/ to extend species support."
+    ),
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+
+@app.get("/api/v1/assemblies", response_model=AssembliesResponse)
+async def get_assemblies(species: Optional[str] = Query(None, description="Filter by species name")):
+    """
+    Return all available source→target assembly pairs.
+    Optionally filter by species: /api/v1/assemblies?species=maize
+    """
+    keys = chain_manager.get_all_keys()
+    if species:
+        keys = [k for k in keys if k.species == species]
+    return AssembliesResponse(
+        assemblies=[
+            AssemblyPair(species=k.species, source=k.source, target=k.target)
+            for k in keys
+        ]
+    )
+
+
+@app.post("/api/v1/liftover", response_model=LiftoverResponse)
+@limiter.limit("60/minute")
+async def liftover(request: Request, body: LiftoverRequest):
+    """Convert genomic coordinates from source to target assembly."""
+    if not chain_manager.has_pair(body.species, body.source, body.target):
+        available = chain_manager.get_all_keys()
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": f"No chain for [{body.species}] {body.source!r} → {body.target!r}",
+                "available": [
+                    {"species": k.species, "source": k.source, "target": k.target}
+                    for k in available
+                ],
+            },
+        )
+
+    results = batch_convert(
+        chain_manager,
+        body.species,
+        body.source,
+        body.target,
+        body.coordinates,
+    )
+    return LiftoverResponse(results=results)
+
+
+@app.get("/health")
+async def health():
+    """Health check: returns loaded species and registered pair count."""
+    keys = chain_manager.get_all_keys()
+    return {
+        "status": "ok",
+        "species": chain_manager.get_species_list(),
+        "pairs_registered": len(keys),
+        "pairs_cached": sum(1 for k in keys if k in chain_manager._cache),
+    }

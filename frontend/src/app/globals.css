@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 1 0 0;
+    --foreground: 0.2 0 0;
+    
+    --card: 1 0 0;
+    --card-foreground: 0.2 0 0;
+    
+    --popover: 1 0 0;
+    --popover-foreground: 0.2 0 0;
+    
+    --primary: 0.4 0.1 260; 
+    --primary-foreground: 0.985 0 0;
+    
+    --secondary: 0.96 0 0;
+    --secondary-foreground: 0.4 0.1 260;
+    
+    --muted: 0.96 0 0;
+    --muted-foreground: 0.5 0 0;
+    
+    --accent: 0.96 0 0;
+    --accent-foreground: 0.2 0 0;
+    
+    --destructive: 0.577 0.245 27.325;
+    
+    --border: 0.92 0 0;
+    --input: 0.92 0 0;
+    --ring: 0.4 0.1 260;
+    
+    --radius: 0.2rem;
+
+    --font-sans-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans), var(--font-sans-cjk), system-ui, sans-serif;
+    @apply bg-background text-foreground antialiased selection:bg-muted selection:text-primary;
+  }
+}
