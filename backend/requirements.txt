@@ -4,4 +4,3 @@ pyliftover>=0.4
 slowapi>=0.1.9
 pydantic>=2.0
 python-multipart>=0.0.9
-pytest>=8.0

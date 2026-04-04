@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -10,8 +10,8 @@ import { InputPanel } from "@/components/input-panel";
 import { ResultsTable } from "@/components/results-table";
 import {
   API_BASE_URL,
-  COORD_REGEX,
   formatChromForDisplay,
+  parseInputLine,
   parseInputText,
   type AssembliesResponse,
   type AssemblyPair,
@@ -35,22 +35,36 @@ export function LiftoverWorkspace() {
   const [inputText, setInputText] = useState("");
   const [isConverting, setIsConverting] = useState(false);
   const [results, setResults] = useState<LiftoverResultItem[] | null>(null);
+  const loadFailedMessageRef = useRef(t.loadFailed);
+
+  useEffect(() => {
+    loadFailedMessageRef.current = t.loadFailed;
+  }, [t.loadFailed]);
 
   // Initialization
   useEffect(() => {
-    fetch(`${API_BASE_URL}/assemblies`)
-      .then((res) => res.json())
+    const controller = new AbortController();
+
+    fetch(`${API_BASE_URL}/assemblies`, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load assemblies (${res.status})`);
+        }
+        return res.json();
+      })
       .then((data: AssembliesResponse) => {
         setPairs(data.assemblies || []);
         setSpeciesConfig(data.species_config || {});
         setLoadingConfig(false);
       })
       .catch((err) => {
+        if (controller.signal.aborted) return;
         console.error(err);
         setLoadError(true);
-        toast.error(t.loadFailed);
+        toast.error(loadFailedMessageRef.current);
         setLoadingConfig(false);
       });
+    return () => controller.abort();
   }, []);
 
   // Derived state for selectors
@@ -72,7 +86,7 @@ export function LiftoverWorkspace() {
 
   const validParsedRowsCount = useMemo(() => {
     const lines = inputText.split("\n").map((l) => l.trim()).filter(Boolean);
-    return lines.reduce((acc, line) => (COORD_REGEX.test(line) ? acc + 1 : acc), 0);
+    return lines.reduce((acc, line) => (parseInputLine(line) ? acc + 1 : acc), 0);
   }, [inputText]);
 
   // Handlers

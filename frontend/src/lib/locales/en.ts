@@ -15,7 +15,8 @@ export const en = {
   // Data Input
   dataInput: "Data Input",
   validSegments: (n: number) => `${n} valid segments`,
-  inputPlaceholder: "chr1:1000-2000\nchr3 500000 600000\n1  1024",
+  inputPlaceholder: "chr1:1000-2000\nchr1:1000\nchr3 500000\nchr3 500000 600000",
+  supportedFormats: "Supported formats: chr1:1000-2000, chr1:1000, chr3 500000, chr3 500000 600000",
 
   // Buttons
   executeLiftover: "Execute Liftover",
@@ -37,7 +38,7 @@ export const en = {
   // Toast messages
   loadFailed: "Failed to load assembly configurations.",
   selectRequired: "Please select species, source, and target assemblies.",
-  noValidCoords: "No valid coordinates found. Format: chr1:1000-2000",
+  noValidCoords: "No valid coordinates found. Supported formats: chr1:1000-2000, chr1:1000, chr3 500000, chr3 500000 600000",
   maxCoords: "Maximum 1000 coordinates allowed per request.",
   convertSuccess: (n: number) => `Successfully converted ${n} coordinates.`,
   convertError: "An error occurred during conversion.",

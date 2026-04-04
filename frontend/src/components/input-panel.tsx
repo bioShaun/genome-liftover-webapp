@@ -61,6 +61,10 @@ export function InputPanel({
         </span>
       </div>
 
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        {t.supportedFormats}
+      </p>
+
       <Textarea
         className="min-h-[250px] font-mono text-[13px] bg-slate-50/50 resize-y p-4 shadow-inner"
         placeholder={t.inputPlaceholder}
