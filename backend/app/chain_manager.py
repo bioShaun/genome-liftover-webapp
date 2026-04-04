@@ -12,9 +12,9 @@ import logging
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Union
 
-from pyliftover import LiftOver
+from liftover import ChainFile
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +49,8 @@ class ChainManager:
         self.chains_dir = Path(chains_dir)
         # key -> path to chain file (registered but not yet loaded)
         self._paths: Dict[AssemblyKey, Path] = {}
-        # key -> loaded LiftOver instance (lazy)
-        self._cache: Dict[AssemblyKey, LiftOver] = {}
+        # key -> loaded ChainFile instance (lazy)
+        self._cache: Dict[AssemblyKey, ChainFile] = {}
         # thread lock for safe lazy loading
         self._lock = threading.Lock()
 
@@ -98,9 +98,9 @@ class ChainManager:
         """Check if a (species, source, target) triple is available."""
         return AssemblyKey(species=species, source=source, target=target) in self._paths
 
-    def get_liftover(self, species: str, source: str, target: str) -> Optional[LiftOver]:
+    def get_liftover(self, species: str, source: str, target: str) -> Optional[ChainFile]:
         """
-        Get a LiftOver instance, lazily loading the chain on first access.
+        Get a ChainFile instance, lazily loading the chain on first access.
         Thread-safe via double-check locking.
         """
         key = AssemblyKey(species=species, source=source, target=target)
@@ -123,7 +123,7 @@ class ChainManager:
                 f"Loading chain (first access): [{species}] {source} → {target} ..."
             )
             try:
-                lo = LiftOver(str(chain_path))
+                lo = ChainFile(str(chain_path), one_based=False)
                 self._cache[key] = lo
                 logger.info(f"  ✓ Loaded and cached: [{species}] {source} → {target}")
                 return lo

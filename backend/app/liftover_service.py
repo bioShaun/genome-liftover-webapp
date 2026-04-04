@@ -47,7 +47,7 @@ def convert_coordinate(
     """
     Convert a single coordinate from source to target assembly.
 
-    pyliftover uses 0-based single-point coordinates.
+    pyliftover/liftover uses 0-based single-point coordinates.
     For ranges (start != end), both endpoints are converted independently
     and must land on the same chromosome.
     """
@@ -69,7 +69,7 @@ def convert_coordinate(
                 error="Unmapped: start position has no match in target assembly",
             )
 
-        new_chrom, new_start, new_strand, _ = result_start[0]
+        new_chrom, new_start, new_strand = result_start[0]
 
         # Single-point coordinate
         if coord.start == coord.end:
@@ -88,7 +88,7 @@ def convert_coordinate(
                 error="Unmapped: end position has no match in target assembly",
             )
 
-        new_chrom_end, new_end, _, _ = result_end[0]
+        new_chrom_end, new_end, _ = result_end[0]
 
         if new_chrom != new_chrom_end:
             return LiftoverResultItem(
