@@ -15,8 +15,8 @@ export const zh = {
   // Data Input
   dataInput: "数据输入",
   validSegments: (n: number) => `${n} 个有效片段`,
-  inputPlaceholder: "chr1:1000-2000\nchr1:1000\nchr3 500000\nchr3 500000 600000",
-  supportedFormats: "支持格式：chr1:1000-2000、chr1:1000、chr3 500000、chr3 500000 600000",
+  inputPlaceholder: "chr1:1000-2000\n3B:8528404\nchr3 500000\n3B 8528404",
+  supportedFormats: "支持的分隔形式：chrom:start-end、chrom:start、chrom start、chrom start end。染色体名可以是 chr1、1、3B 或 chr3B。",
 
   // Buttons
   executeLiftover: "执行坐标转换",
@@ -38,7 +38,7 @@ export const zh = {
   // Toast messages
   loadFailed: "加载基因组配置失败。",
   selectRequired: "请选择物种、源版本和目标版本。",
-  noValidCoords: "未找到有效坐标。支持格式：chr1:1000-2000、chr1:1000、chr3 500000、chr3 500000 600000",
+  noValidCoords: "未找到有效坐标。支持的分隔形式：chrom:start-end、chrom:start、chrom start、chrom start end。染色体名可以是 chr1、1、3B 或 chr3B。",
   maxCoords: "每次请求最多支持 1000 个坐标。",
   convertSuccess: (n: number) => `成功转换 ${n} 个坐标。`,
   convertError: "转换过程中发生错误。",

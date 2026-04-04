@@ -3,7 +3,7 @@
  *
  * Matches formats like:
  *   chr1:1000-2000
- *   1 1000 2000
+ *   3B 8528404
  *   chr3A:1000
  */
 
@@ -13,7 +13,7 @@ export interface CoordinateInput {
   end: number;
 }
 
-const CHROM_PATTERN = String.raw`(chr[a-zA-Z0-9_.-]+)`;
+const CHROM_PATTERN = String.raw`((?:chr)?[a-zA-Z0-9_.-]+)`;
 const COLON_COORD_REGEX = new RegExp(`^${CHROM_PATTERN}:(\\d+)(?:-(\\d+))?$`, "i");
 const SPACE_COORD_REGEX = new RegExp(`^${CHROM_PATTERN}\\s+(\\d+)(?:\\s+(\\d+))?$`, "i");
 
