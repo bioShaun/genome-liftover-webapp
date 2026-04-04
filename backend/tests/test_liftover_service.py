@@ -66,7 +66,7 @@ class TestConvertCoordinateChromAliases:
         mock_lo = MagicMock()
         mock_lo.convert_coordinate.side_effect = lambda chrom, pos: {
             ("chr1", 1000): [],
-            ("1", 1000): [("1", 1100, "+", None)],
+            ("1", 1000): [("1", 1100, "+")],
         }.get((chrom, pos), [])
 
         mock_cm = MagicMock()
@@ -87,7 +87,7 @@ class TestConvertCoordinateChromAliases:
         mock_lo = MagicMock()
         mock_lo.convert_coordinate.side_effect = lambda chrom, pos: {
             ("1A", 200): [],
-            ("chr1A", 200): [("chr1A", 240, "+", None)],
+            ("chr1A", 200): [("chr1A", 240, "+")],
         }.get((chrom, pos), [])
 
         mock_cm = MagicMock()
@@ -108,8 +108,8 @@ class TestConvertCoordinateChromAliases:
         mock_lo = MagicMock()
         mock_lo.convert_coordinate.side_effect = lambda chrom, pos: {
             ("chr1", 100): [],
-            ("1", 100): [("1", 150, "+", None)],
-            ("1", 200): [("1", 260, "+", None)],
+            ("1", 100): [("1", 150, "+")],
+            ("1", 200): [("1", 260, "+")],
         }.get((chrom, pos), [])
 
         mock_cm = MagicMock()
@@ -131,8 +131,8 @@ class TestConvertCoordinateChromAliases:
     def test_keeps_original_alias_when_it_already_maps(self):
         mock_lo = MagicMock()
         mock_lo.convert_coordinate.side_effect = lambda chrom, pos: {
-            ("chr1", 100): [("chr1", 150, "+", None)],
-            ("chr1", 200): [("chr1", 260, "+", None)],
+            ("chr1", 100): [("chr1", 150, "+")],
+            ("chr1", 200): [("chr1", 260, "+")],
         }.get((chrom, pos), [])
 
         mock_cm = MagicMock()
