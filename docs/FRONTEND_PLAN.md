@@ -28,7 +28,7 @@
     - 扁平且带有一组极细边框的 Select。基于 `/api/v1/assemblies` 获取的结果。
     - 选择框在发生改变或聚焦时，呈现点缀色光晕（而不是系统默认的大粗框）。
 2. **文本坐标输入域 (Coordinate Input Area)**:
-    - 灰白底色，配合等宽字体。左上角辅助说明文本明确列出支持格式：`chr1:1000-2000`、`chr1:1000`、`chr3 500000`、`chr3 500000 600000`。
+    - 灰白底色，配合等宽字体。左上角辅助说明文本明确列出支持的分隔形式：`chrom:start-end`、`chrom:start`、`chrom start`、`chrom start end`，其中 `chrom` 可带或不带 `chr` 前缀。
 3. **科研报表呈现 (Data Report Workbench)**:
     - 基于原生 Table 封装，极致简洁的分割线风格。
     - 成功配对的坐标排版整齐并高亮显示；**Unmapped 或报错的数据不会简单隐藏，而是低对比度呈现，打上横线 (`strikethrough`)，旁边以暗红色迷你角标标注原因（如 deletion）**，保留了完整的科研溯源态度。
@@ -37,7 +37,7 @@
 
 **状态流转**:
 1. 加载首页请求 `/api/v1/assemblies`。
-2. JS 引擎解析坐标字符串，只支持以下 4 种格式：
-   `chr1:1000-2000`、`chr1:1000`、`chr3 500000`、`chr3 500000 600000`。
+2. JS 引擎解析坐标字符串，只支持以下 4 种分隔形式：
+   `chrom:start-end`、`chrom:start`、`chrom start`、`chrom start end`。`chrom` 可带或不带 `chr` 前缀。
 3. `POST /api/v1/liftover` 一次性并发获取结果。
 4. 提供“下载为完整 JSON/CSV”等纯静态浏览器端导出功能。
