@@ -9,12 +9,14 @@ Next.js 前端，负责：
 
 ## 支持的输入格式
 
-每行只支持以下 4 种格式之一：
+每行只支持以下 4 种分隔形式之一：
 
-- `chr1:1000-2000`
-- `chr1:1000`
-- `chr3 500000`
-- `chr3 500000 600000`
+- `chrom:start-end`
+- `chrom:start`
+- `chrom start`
+- `chrom start end`
+
+其中 `chrom` 可以是 `chr1`、`1`、`3B`、`chr3B` 等染色体名。
 
 ## 本地运行
 
