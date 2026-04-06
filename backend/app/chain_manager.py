@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import logging
 import threading
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Union
@@ -130,3 +131,63 @@ class ChainManager:
             except Exception as e:
                 logger.error(f"  ✗ Failed to load {chain_path.name}: {e}")
                 return None
+
+    def find_path(self, species: str, source: str, target: str) -> Optional[List[str]]:
+        """
+        BFS to find shortest conversion path within a species.
+        Returns list of assembly names forming the path, e.g. ["v3", "v4", "v5"].
+        Returns None if no path exists. Max 3 hops.
+        """
+        if source == target:
+            return [source]
+
+        # Build adjacency list for this species
+        adj: Dict[str, List[str]] = {}
+        for key in self._paths:
+            if key.species != species:
+                continue
+            adj.setdefault(key.source, []).append(key.target)
+
+        # BFS
+        queue = deque([(source, [source])])
+        visited = {source}
+        max_hops = 3
+
+        while queue:
+            current, path = queue.popleft()
+            if len(path) > max_hops + 1:
+                break
+            for neighbor in adj.get(current, []):
+                if neighbor == target:
+                    return path + [neighbor]
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append((neighbor, path + [neighbor]))
+        return None
+
+    def get_all_reachable_pairs(self, species: str) -> List[tuple]:
+        """
+        Return all (source, target, direct) triples for a species.
+        Includes indirect pairs found via BFS. direct=True for chains that exist,
+        direct=False for transitive paths.
+        """
+        # Get all assemblies for this species
+        assemblies = set()
+        for key in self._paths:
+            if key.species == species:
+                assemblies.add(key.source)
+                assemblies.add(key.target)
+
+        result = []
+        for src in assemblies:
+            for tgt in assemblies:
+                if src == tgt:
+                    continue
+                direct = self.has_pair(species, src, tgt)
+                if direct:
+                    result.append((src, tgt, True))
+                else:
+                    path = self.find_path(species, src, tgt)
+                    if path:
+                        result.append((src, tgt, False))
+        return result

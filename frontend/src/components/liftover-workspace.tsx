@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Languages } from "lucide-react";
+import Link from "next/link";
+import { Languages, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
@@ -35,6 +36,7 @@ export function LiftoverWorkspace() {
   const [inputText, setInputText] = useState("");
   const [isConverting, setIsConverting] = useState(false);
   const [results, setResults] = useState<LiftoverResultItem[] | null>(null);
+  const [conversionPath, setConversionPath] = useState<string[] | null>(null);
   const loadFailedMessageRef = useRef(t.loadFailed);
 
   useEffect(() => {
@@ -123,6 +125,7 @@ export function LiftoverWorkspace() {
 
     setIsConverting(true);
     setResults(null);
+    setConversionPath(null);
 
     try {
       const res = await fetch(`${API_BASE_URL}/liftover`, {
@@ -142,6 +145,7 @@ export function LiftoverWorkspace() {
       }
 
       setResults(data.results || []);
+      setConversionPath(data.path || null);
       toast.success(t.convertSuccess(data.results.length));
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t.convertError);
@@ -190,19 +194,29 @@ export function LiftoverWorkspace() {
       {/* Left Column: Input & Configuration */}
       <div className="lg:col-span-4 space-y-8">
         <div className="space-y-4">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h1 className="text-4xl lg:text-5xl font-light tracking-tight text-primary mb-2" style={{ fontFamily: "ui-serif, Georgia, Cambria, Times New Roman, Times, serif" }}>
-                {t.title}
-              </h1>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {t.subtitle}
-              </p>
-            </div>
+          <div>
+            <h1 className="text-3xl lg:text-4xl font-light tracking-tight text-primary mb-2 whitespace-nowrap" style={{ fontFamily: "ui-serif, Georgia, Cambria, Times New Roman, Times, serif" }}>
+              {t.title}
+            </h1>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t.subtitle}
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            <Link href="/about">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                <BookOpen className="w-4 h-4 mr-1" />
+                {t.aboutLink}
+              </Button>
+            </Link>
             <Button
               variant="ghost"
               size="sm"
-              className="shrink-0 h-8 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+              className="h-8 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
               onClick={toggleLocale}
               title={locale === "en" ? "切换到中文" : "Switch to English"}
             >
@@ -241,6 +255,7 @@ export function LiftoverWorkspace() {
       {/* Right Column: Results Table */}
       <ResultsTable
         results={results}
+        conversionPath={conversionPath}
         species={selectedSpecies}
         speciesConfig={speciesConfig}
         sourceGenome={selectedSource}

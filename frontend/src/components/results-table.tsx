@@ -11,6 +11,7 @@ import { formatChromForDisplay, type LiftoverResultItem, type SpeciesConfigMap }
 
 interface ResultsTableProps {
   results: LiftoverResultItem[] | null;
+  conversionPath: string[] | null;
   species: string;
   speciesConfig: SpeciesConfigMap;
   sourceGenome: string;
@@ -19,8 +20,9 @@ interface ResultsTableProps {
   onDownload: () => void;
 }
 
-export function ResultsTable({ results, species, speciesConfig, sourceGenome, targetGenome, onCopy, onDownload }: ResultsTableProps) {
+export function ResultsTable({ results, conversionPath, species, speciesConfig, sourceGenome, targetGenome, onCopy, onDownload }: ResultsTableProps) {
   const { t } = useI18n();
+  const isMultiHop = conversionPath && conversionPath.length > 2;
 
   return (
     <div className="lg:col-span-8 flex flex-col h-[calc(100vh-4rem)]">
@@ -56,6 +58,15 @@ export function ResultsTable({ results, species, speciesConfig, sourceGenome, ta
             </Button>
           </div>
         </div>
+
+        {results && isMultiHop && (
+          <div className="px-4 py-2 border-b border-border/60 bg-amber-50/50 flex items-center gap-2 text-xs text-amber-700">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {t.indirectConversion}: {conversionPath.join(" → ")}
+            </span>
+          </div>
+        )}
 
         {!results ? (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/60 p-8 text-center space-y-3">

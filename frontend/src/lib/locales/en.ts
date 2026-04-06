@@ -1,7 +1,8 @@
 export const en = {
   // Header
-  title: "Genome Liftover.",
-  subtitle: "High-precision reference assembly coordinate translation. Backed by memory-cached chain alignments for instantaneous batch processing.",
+  title: "Genome Liftover",
+  subtitle: "Multi-species genomic coordinate conversion powered by Chain alignments. Supports batch input up to 1,000 regions per request.",
+  aboutLink: "Methods & Sources",
 
   // Configuration
   assemblyConfig: "Assembly Configuration",
@@ -34,6 +35,7 @@ export const en = {
   mappedOutput: "Mapped Output",
   detailsError: "Details / Error",
   mappedFlawlessly: "Mapped flawlessly",
+  indirectConversion: "Indirect conversion via intermediate assembly",
 
   // Toast messages
   loadFailed: "Failed to load assembly configurations.",

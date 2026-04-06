@@ -46,6 +46,7 @@ class LiftoverResponse(BaseModel):
     """Response body for the liftover endpoint."""
     status: str = "success"
     results: List[LiftoverResultItem]
+    path: Optional[List[str]] = None
 
 
 class AssemblyPair(BaseModel):
@@ -53,6 +54,7 @@ class AssemblyPair(BaseModel):
     species: str
     source: str
     target: str
+    direct: bool = True
 
 
 class SpeciesDisplayConfig(BaseModel):

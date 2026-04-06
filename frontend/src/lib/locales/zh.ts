@@ -1,7 +1,8 @@
 export const zh = {
   // Header
-  title: "基因组坐标转换.",
-  subtitle: "高精度参考基因组坐标转换工具。基于内存缓存的 Chain 比对文件，实现即时批量处理。",
+  title: "基因组坐标转换",
+  subtitle: "基于 Chain 比对文件的多物种基因组坐标转换工具，支持批量输入，单次最多 1,000 个区间。",
+  aboutLink: "方法与数据来源",
 
   // Configuration
   assemblyConfig: "基因组配置",
@@ -34,6 +35,7 @@ export const zh = {
   mappedOutput: "映射结果",
   detailsError: "详情 / 错误",
   mappedFlawlessly: "映射成功",
+  indirectConversion: "经中间版本间接转换",
 
   // Toast messages
   loadFailed: "加载基因组配置失败。",

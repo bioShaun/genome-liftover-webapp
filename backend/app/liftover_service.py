@@ -128,3 +128,52 @@ def batch_convert(
         convert_coordinate(chain_manager, species, source, target, coord)
         for coord in coordinates
     ]
+
+
+def batch_convert_multihop(
+    chain_manager: ChainManager,
+    species: str,
+    path: List[str],
+    coordinates: List[CoordinateInput],
+) -> List[LiftoverResultItem]:
+    """Convert coordinates through a multi-hop path (e.g., v3 → v4 → v5)."""
+    results: List[LiftoverResultItem] = []
+
+    for original_coord in coordinates:
+        current_coord = original_coord
+        success = True
+        error_msg = None
+        final_output = None
+
+        for i in range(len(path) - 1):
+            hop_source = path[i]
+            hop_target = path[i + 1]
+            hop_result = convert_coordinate(chain_manager, species, hop_source, hop_target, current_coord)
+
+            if not hop_result.success:
+                success = False
+                error_msg = f"Failed at {hop_source} → {hop_target}: {hop_result.error}"
+                break
+
+            final_output = hop_result.output
+            # Use output as input for next hop
+            current_coord = CoordinateInput(
+                chrom=final_output.chrom,
+                start=final_output.start,
+                end=final_output.end,
+            )
+
+        if success and final_output:
+            results.append(LiftoverResultItem(
+                input=original_coord,
+                output=final_output,
+                success=True,
+            ))
+        else:
+            results.append(LiftoverResultItem(
+                input=original_coord,
+                success=False,
+                error=error_msg or "Unknown error",
+            ))
+
+    return results

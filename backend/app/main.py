@@ -23,7 +23,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 from .chain_manager import ChainManager
-from .liftover_service import batch_convert
+from .liftover_service import batch_convert, batch_convert_multihop
 from .models import (
     AssembliesResponse,
     AssemblyPair,
@@ -108,16 +108,21 @@ async def get_assemblies(species: Optional[str] = Query(None, description="Filte
     """
     Return all available source→target assembly pairs.
     Optionally filter by species: /api/v1/assemblies?species=maize
+    Includes indirect (transitive) pairs discovered via BFS.
     """
-    keys = chain_manager.get_all_keys()
     if species:
-        keys = [k for k in keys if k.species == species]
-    available_species = {k.species for k in keys}
+        species_list = [species]
+    else:
+        species_list = chain_manager.get_species_list()
+
+    assemblies = []
+    for sp in species_list:
+        for src, tgt, direct in chain_manager.get_all_reachable_pairs(sp):
+            assemblies.append(AssemblyPair(species=sp, source=src, target=tgt, direct=direct))
+
+    available_species = {a.species for a in assemblies}
     return AssembliesResponse(
-        assemblies=[
-            AssemblyPair(species=k.species, source=k.source, target=k.target)
-            for k in keys
-        ],
+        assemblies=assemblies,
         species_config={
             species_name: config
             for species_name, config in SPECIES_CONFIG.items()
@@ -130,27 +135,23 @@ async def get_assemblies(species: Optional[str] = Query(None, description="Filte
 @limiter.limit("60/minute")
 async def liftover(request: Request, body: LiftoverRequest):
     """Convert genomic coordinates from source to target assembly."""
-    if not chain_manager.has_pair(body.species, body.source, body.target):
-        available = chain_manager.get_all_keys()
+    path = chain_manager.find_path(body.species, body.source, body.target)
+    if not path:
         raise HTTPException(
             status_code=400,
             detail={
-                "error": f"No chain for [{body.species}] {body.source!r} → {body.target!r}",
-                "available": [
-                    {"species": k.species, "source": k.source, "target": k.target}
-                    for k in available
-                ],
+                "error": f"No conversion path for [{body.species}] {body.source!r} → {body.target!r}",
             },
         )
 
-    results = batch_convert(
-        chain_manager,
-        body.species,
-        body.source,
-        body.target,
-        body.coordinates,
-    )
-    return LiftoverResponse(results=results)
+    if len(path) == 2:
+        # Direct conversion
+        results = batch_convert(chain_manager, body.species, body.source, body.target, body.coordinates)
+    else:
+        # Multi-hop conversion
+        results = batch_convert_multihop(chain_manager, body.species, path, body.coordinates)
+
+    return LiftoverResponse(results=results, path=path)
 
 
 @app.get("/health")

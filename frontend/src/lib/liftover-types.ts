@@ -6,6 +6,7 @@ export interface AssemblyPair {
   species: string;
   source: string;
   target: string;
+  direct: boolean;
 }
 
 export type DisplayStyle = "bare" | "chr";

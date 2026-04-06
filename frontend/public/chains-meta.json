@@ -1,0 +1,23 @@
+[
+  {
+    "species": "Maize",
+    "assemblyA": "AGPv3",
+    "assemblyB": "B73_RefGen_v4",
+    "origin": "Ensembl",
+    "type": "download"
+  },
+  {
+    "species": "Maize",
+    "assemblyA": "B73_RefGen_v4",
+    "assemblyB": "Zm-B73-REFERENCE-NAM-5.0",
+    "origin": "Ensembl",
+    "type": "download"
+  },
+  {
+    "species": "Wheat",
+    "assemblyA": "IWGSC1.1",
+    "assemblyB": "IWGSC2.1",
+    "origin": "wfmash",
+    "type": "pipeline"
+  }
+]
