@@ -7,7 +7,6 @@ services:
       - ./chains:/app/chains:ro
     environment:
       - CHAINS_DIR=/app/chains
-      - ALLOWED_ORIGINS=http://localhost:3000
 
   frontend:
     build:
