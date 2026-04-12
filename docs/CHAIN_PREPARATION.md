@@ -33,7 +33,10 @@ minimap2 -c -x asm5 -f 0.0005 --mid-occ 1000 ref2.1_chr3B.fa ref1.1_chr3B.fa > c
    ```bash
    minimap2 -c -x asm5 ref2.1_chr3B.fa chr3B_part1.fa > paf_1.paf
    ```
-3. 合并所有的 `paf` 结果，并转成 `.chain`（此操作完全不会溢出，因为查询序列很小）。
+3. 合并所有的 `paf` 结果，并使用 [transanno](https://github.com/informationsea/transanno)（参考其 “Create chain file from minimap2 result” 流程）转成 `.chain` 文件：
+   ```bash
+   transanno minimap2chain --output output.chain merged.paf
+   ```
 
 ## 策略四：改用 WFMASH (针对超大亲本变异开发的工具)
 
